@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lite Fitness Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Lite Fitness Tracker</h1>
+    <div class="header-actions">
+      <button id="themeToggle" title="Toggle light/dark">🌓</button>
+      
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="food">Food</button>
+    <button class="tab" data-tab="workout">Workout</button>
+    <button class="tab" data-tab="sleep">Sleep</button>
+    <button class="tab" data-tab="settings">Settings</button>
+    <button class="tab" data-tab="backup">Backup</button>
+  </nav>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="tab-panel active">
+      <div class="cards">
+        <div class="card stat">
+          <h3>Calories Today</h3>
+          <div class="stat-value" id="statCalories">0</div>
+          <div class="target-row">
+            <span id="calorieTargetLabel"></span>
+          </div>
+        </div>
+        <div class="card stat">
+          <h3>Workouts Today</h3>
+          <div class="stat-value" id="statWorkouts">0</div>
+          <div class="muted">sessions</div>
+        </div>
+        <div class="card stat">
+          <h3>Sleep (last night)</h3>
+          <div class="stat-value" id="statSleep">0h</div>
+        </div>
+        <div class="card stat">
+          <h3>Streak</h3>
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="muted">days with food+workout+sleep</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Last 7 days · Calories</h3>
+          <canvas id="caloriesChart" height="160"></canvas>
+        </div>
+        <div class="card">
+          <h3>Last 7 days · Workouts</h3>
+          <canvas id="workoutsChart" height="160"></canvas>
+        </div>
+        <div class="card">
+          <h3>Last 7 days · Sleep (hours)</h3>
+          <canvas id="sleepChart" height="160"></canvas>
+        </div>
+        <div class="card tip-card">
+          <div class="tip-header">
+            <h3>Daily Tip</h3>
+            <div>
+              <button id="saveTipBtn" title="Save to favorites">★ Save</button>
+              <button id="dismissTipBtn" title="Dismiss today">Dismiss</button>
+            </div>
+          </div>
+          <p id="tipText">—</p>
+          <details class="favorites">
+            <summary>View saved tips</summary>
+            <ul id="savedTips"></ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOD -->
+    <section id="food" class="tab-panel">
+      <div class="card">
+        <h3>Add Food</h3>
+        <form id="foodForm" class="form-grid">
+          <label>
+            Date
+            <input type="date" id="foodDate" required />
+          </label>
+          <label>
+            Time
+            <input type="time" id="foodTime" />
+          </label>
+          <label class="span-2">
+            Food name
+            <input type="text" id="foodName" placeholder="e.g., Oatmeal" required />
+          </label>
+          <label>
+            Category
+            <select id="foodCategory">
+              <option>Breakfast</option>
+              <option>Lunch</option>
+              <option>Dinner</option>
+              <option>Snack</option>
+              <option>Drink</option>
+            </select>
+          </label>
+          <label>
+            Calories
+            <input type="number" id="foodCalories" min="0" step="1" required />
+          </label>
+          <label>
+            Protein (g)
+            <input type="number" id="foodProtein" min="0" step="0.1" />
+          </label>
+          <label>
+            Carbs (g)
+            <input type="number" id="foodCarbs" min="0" step="0.1" />
+          </label>
+          <label>
+            Fat (g)
+            <input type="number" id="foodFat" min="0" step="0.1" />
+          </label>
+          <label class="span-2">
+            Notes
+            <input type="text" id="foodNotes" placeholder="optional" />
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="primary">Add</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <h3>Food Entries</h3>
+          <div>
+            <input type="date" id="foodListDate" />
+            <input type="search" id="foodSearch" placeholder="Search foods…" />
+          </div>
+        </div>
+        <ul id="foodList" class="list"></ul>
+        <div class="totals" id="foodTotals"></div>
+      </div>
+    </section>
+
+    <!-- WORKOUT -->
+    <section id="workout" class="tab-panel">
+      <div class="card">
+        <h3>Add Workout</h3>
+        <div class="segmented" role="tablist" aria-label="Workout type">
+          <button class="seg active" data-type="strength">Strength</button>
+          <button class="seg" data-type="cardio">Cardio</button>
+        </div>
+
+        <form id="strengthForm" class="form-grid">
+          <label>
+            Date
+            <input type="date" id="strDate" required />
+          </label>
+          <label>
+            Time
+            <input type="time" id="strTime" />
+          </label>
+          <label class="span-2">
+            Exercise
+            <input type="text" id="strExercise" placeholder="e.g., Bench press" required />
+          </label>
+          <label>
+            Muscle group
+            <input type="text" id="strGroup" placeholder="e.g., Chest" />
+          </label>
+          <label>
+            Sets
+            <input type="number" id="strSets" min="1" step="1" value="3" />
+          </label>
+          <label>
+            Reps / set
+            <input type="number" id="strReps" min="1" step="1" value="10" />
+          </label>
+          <label>
+            Weight (<span id="weightUnitLabel">kg</span>)
+            <input type="number" id="strWeight" min="0" step="0.5" />
+          </label>
+          <label>
+            Effort (RPE 1–10)
+            <input type="number" id="strRpe" min="1" max="10" step="1" />
+          </label>
+          <label class="span-2">
+            Notes
+            <input type="text" id="strNotes" placeholder="optional" />
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="primary">Add Strength</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+
+        <form id="cardioForm" class="form-grid hidden">
+          <label>
+            Date
+            <input type="date" id="carDate" required />
+          </label>
+          <label>
+            Time
+            <input type="time" id="carTime" />
+          </label>
+          <label>
+            Activity
+            <input type="text" id="carActivity" placeholder="e.g., Run" required />
+          </label>
+          <label>
+            Duration (min)
+            <input type="number" id="carDuration" min="0" step="1" required />
+          </label>
+          <label>
+            Distance (<span id="distanceUnitLabel">km</span>)
+            <input type="number" id="carDistance" min="0" step="0.1" />
+          </label>
+          <label>
+            Effort (RPE 1–10)
+            <input type="number" id="carRpe" min="1" max="10" step="1" />
+          </label>
+          <label class="span-2">
+            Notes
+            <input type="text" id="carNotes" placeholder="optional" />
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="primary">Add Cardio</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <h3>Workout Entries</h3>
+          <div>
+            <input type="date" id="workoutListDate" />
+            <input type="search" id="workoutSearch" placeholder="Search workouts…" />
+          </div>
+        </div>
+        <ul id="workoutList" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- SLEEP -->
+    <section id="sleep" class="tab-panel">
+      <div class="card">
+        <h3>Add Sleep</h3>
+        <form id="sleepForm" class="form-grid">
+          <label>
+            Night of
+            <input type="date" id="sleepDate" required />
+          </label>
+          <label>
+            Bedtime
+            <input type="time" id="sleepStart" required />
+          </label>
+          <label>
+            Wake time
+            <input type="time" id="sleepEnd" required />
+          </label>
+          <label>
+            Quality (1–5)
+            <input type="number" id="sleepQuality" min="1" max="5" />
+          </label>
+          <label class="span-2">
+            Notes
+            <input type="text" id="sleepNotes" placeholder="optional" />
+          </label>
+          <div class="form-actions span-2">
+            <button type="submit" class="primary">Add</button>
+            <button type="reset">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="list-header">
+          <h3>Sleep Entries</h3>
+          <div>
+            <input type="date" id="sleepListDate" />
+          </div>
+        </div>
+        <ul id="sleepList" class="list"></ul>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+<section id="settings" class="tab-panel">
+  <div class="card">
+    <h3>Preferences</h3>
+    <form id="settingsForm" class="form-grid">
+      <label>
+        Units
+        <select id="unitsSelect">
+          <option value="metric">Metric (kg, km)</option>
+          <option value="imperial">Imperial (lb, mi)</option>
+        </select>
+      </label>
+      <label>
+        Daily calorie target
+        <input type="number" id="calorieTarget" min="0" step="10" />
+      </label>
+      <label>
+        Sleep target (hours)
+        <input type="number" id="sleepTarget" min="0" step="0.5" />
+      </label>
+      <div class="form-actions span-2">
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </div>
+</section>
+  <!-- BACKUP -->
+<section id="backup" class="tab-panel">
+  <div class="card">
+    <h3>Backup & Restore</h3>
+    <p class="muted">Export your data for safekeeping or import it on another device.</p>
+    <div class="controls">
+      <button id="exportJsonBtn" class="primary">Export JSON</button>
+      <button id="exportCsvBtn">Export CSV (all)</button>
+      <label class="import-label">
+        <input type="file" id="importJsonSettings" accept=".json" />
+        Import JSON
+      </label>
+    </div>
+    <div class="import-opts">
+      <label><input type="radio" name="dupBehavior" value="skip" checked /> Skip duplicates</label>
+      <label><input type="radio" name="dupBehavior" value="replace" /> Replace duplicates</label>
+      <label><input type="radio" name="dupBehavior" value="keep" /> Keep both</label>
+    </div>
+  </div>
+  <div class="card danger">
+    <h3>Danger Zone</h3>
+    <button id="deleteAllBtn" class="danger">Delete All Data</button>
+    <p class="muted small">All data is stored locally in your browser. Use export/import to migrate to another device.</p>
+  </div>
+</section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Data stays on your device. No sign‑in required.</span>
+  </footer>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
